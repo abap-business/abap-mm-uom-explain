@@ -28,18 +28,47 @@ DATA(result) = zcl_bus_mm_uom_explain=>convert(
 must fit the browser's safe integer range. The precision is explicit, independent
 of transaction-specific customizing.
 
-## Mapping SAP data
+## Read through the local business-api subset
 
-Pass authorized material unit records to `zcl_bus_mm_uom_explain_api=>from_units`.
-Map MATNR, MEINH, UMREZ and UMREN from your data provider into `ty_units`.
-Use consistent internal keys. Missing or duplicate requested units produce an error.
+The repository includes its own `zif_bus_uom_reader` and `zcl_bus_uom_memory`.
+No other API repository, credentials or private downloads are needed.
+The [executable reader test](src/zcl_bus_mm_uom_explain_api.clas.testclasses.abap)
+uses the in-memory implementation and sample records.
 
-The library accepts caller-provided data. It does not read SAP tables or perform
-authorization checks. Verify the mapping on your SAP release before use.
-See the [mapping test](src/zcl_bus_mm_uom_explain_api.clas.testclasses.abap).
+The selected `read_units` method supplies MARM ratios. Both unit records
+must be present. Pass internal material and unit codes.
 
-## Checks
+```abap
+DATA(result) = zcl_bus_mm_uom_explain_api=>read(
+  reader = reader material = '000000000000001234'
+  source = 'BOX' target = 'EA' quantity = 2 ).
+```
 
-With Node.js 22, run `npm ci` and `npm test`. CI runs abaplint on the core
-with Standard, Cloud and 7.02 settings and executes transpiled ABAP Unit tests.
-These checks do not certify an SAP release.
+`from_units` remains available for preloaded rows.
+
+## Standard ABAP integration
+
+The [optional reader](standard/zcl_bus_uom_standard.clas.abap) is outside the abapGit
+source folder. Import the class and its XML separately on Standard ABAP 7.50+
+and implement `authorized` in a local subclass using your business access
+policy. Pass an instance as `reader` above. The implementation accepts
+one exact key per filter and refuses access unless explicitly authorized.
+The browser app uses manual sample data and never connects to this reader.
+The SQL and business authorizations need verification on your SAP release.
+For Cloud, supply a reader backed by released APIs for your system.
+
+## Maintenance
+
+[Source revision and selection](.github/business-api.json) · [MIT notice](LICENSES-THIRD-PARTY.txt)
+
+The local contract retains the selected typed fields, relevant range filters
+and error flag. The memory implementation takes caller-provided fixture rows.
+Generic selection options, global fixture data and the BAPI message table
+are omitted. This is a reduced interface with project-specific names.
+
+Run `npm ci` and `npm test` with Node.js 22 for core lint (Standard, Cloud,
+7.02), optional reader syntax checks and transpiled unit tests. The syntax
+checks do not validate the system DDIC. Maintainers with a local upstream
+checkout can run `python3 scripts/vendor.py /path/to/business-api --check`
+to verify the pinned subset. To update, review the new commit, change the
+manifest, run without `--check` and inspect the generated diff before testing.

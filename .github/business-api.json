@@ -1,0 +1,21 @@
+{
+  "master": "business-api",
+  "commit": "b1efb37957cd7e411be260d522bdb3ff49867588",
+  "object": "mat",
+  "interface": "zif_bus_uom_reader",
+  "memory": "zcl_bus_uom_memory",
+  "tables": {
+    "marm": {
+      "method": "read_units",
+      "fields": [
+        "matnr",
+        "meinh",
+        "umrez",
+        "umren"
+      ],
+      "keys": [
+        "matnr"
+      ]
+    }
+  }
+}

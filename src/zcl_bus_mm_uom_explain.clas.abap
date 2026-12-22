@@ -11,6 +11,8 @@ CLASS zcl_bus_mm_uom_explain DEFINITION PUBLIC FINAL CREATE PRIVATE.
              before_rounding TYPE p LENGTH 15 DECIMALS 6,
              converted TYPE ty_quantity,
              error TYPE string,
+             source TYPE ty_unit,
+             target TYPE ty_unit,
            END OF ty_result.
     CLASS-METHODS convert IMPORTING quantity TYPE ty_quantity source TYPE ty_unit
                                    target TYPE ty_unit places TYPE i DEFAULT 3
@@ -43,6 +45,8 @@ CLASS zcl_bus_mm_uom_explain IMPLEMENTATION.
       result-error = 'Quantity exceeds 999999.'.
       RETURN.
     ENDIF.
+    result-source = source.
+    result-target = target.
     scale = 1.
     DO places TIMES.
       scale = scale * 10.
