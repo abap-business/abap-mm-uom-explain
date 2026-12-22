@@ -28,18 +28,15 @@ DATA(result) = zcl_bus_mm_uom_explain=>convert(
 must fit the browser's safe integer range. The precision is explicit, independent
 of transaction-specific customizing.
 
-## Optional Standard ABAP reader
+## Mapping SAP data
 
-The [adapter](optional/zcl_bus_mm_uom_explain_api.clas.abap) is outside the abapGit source folder.
-Install [business-api](https://github.com/abap-util/business-api) and its prerequisites,
-then import the optional class and XML in a separate package on Standard ABAP 7.50+.
-Pass an authorized reader to `zcl_bus_mm_uom_explain_api=>read`. A live implementation is
-[experimental](https://github.com/abap-util/business-api-impl). Enforce business
-authorizations in your system before reading. This code has only been checked
-statically against the interfaces. Test it with known records before use.
-The browser demo never connects to that reader.
+Pass authorized material unit records to `zcl_bus_mm_uom_explain_api=>from_units`.
+Map MATNR, MEINH, UMREZ and UMREN from your data provider into `ty_units`.
+Use consistent internal keys. Missing or duplicate requested units produce an error.
 
-Use internal material and unit keys. The reader needs both MARM records and uses UMREZ / UMREN for each.
+The library accepts caller-provided data. It does not read SAP tables or perform
+authorization checks. Verify the mapping on your SAP release before use.
+See the [mapping test](src/zcl_bus_mm_uom_explain_api.clas.testclasses.abap).
 
 ## Checks
 
